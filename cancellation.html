@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://dante01yoon.github.io/cancellation.html">
+<title>Who gets faster when an LLM request stops? · Jaewon Yoon</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(36px,8vw,90px) 24px 55px;max-width:730px;background:#fdfcf9;color:#25241f;font:19px/1.62 Georgia,serif}
+header,footer{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+header a:first-child{font: bold 29px Georgia;letter-spacing:-1px;color:inherit;text-decoration:none}
+a{color:#235889;text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{color:#94361f}
+h1,h2{line-height:1.18;letter-spacing:-.025em}
+h1{font-size:clamp(32px,5vw,41px);margin:40px 0 15px}
+h2{font-size:24px;margin:36px 0 10px}
+p{margin:14px 0}
+small,footer,header a:last-child,figcaption,.meta{font:14px/1.55 system-ui,sans-serif;color:#605f57}
+#home{scroll-margin-top:180px}#home>p{max-width:595px;margin:26px 0 44px}
+#home h2{font:600 14px system-ui;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid #d8d6ce;padding-bottom:12px}
+section{margin:24px 0 29px}
+section a{font-size:23px;line-height:1.28;display:block;margin-bottom:8px}
+section p{font-size:17px;margin:0;color:#514f49}
+footer{border-top:1px solid #d8d6ce;padding-top:16px;margin-top:52px;flex-wrap:wrap}
+article{display:block}
+body:has(article:target) #home{display:none}
+article:target{display:block;scroll-margin-top:180px}
+.meta{margin:14px 0 25px}
+figure{margin:28px 0}
+svg{width:100%;display:block;height:auto}
+figcaption{margin-top:10px}
+table{border-collapse:collapse;font:16px/1.45 system-ui;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:11px 5px;border-bottom:1px solid #d8d6ce;text-align:right}
+td:first-child,th:first-child{text-align:left}
+aside{border-left:2px solid #bdb7a8;padding-left:15px;margin:32px 0;font:14px/1.6 system-ui;color:#55534d}
+@media(max-width:490px){body{font-size:18px;padding-inline:19px}table{font-size:14px}header a:first-child{font-size:26px}}
+
+nav{display:flex;gap:22px;font:15px system-ui}header nav a:first-child,header nav a:last-child{font:15px system-ui;color:#235889;text-decoration:underline}
+#home>p{margin-bottom:25px}input{border:1px solid #c9c7bf;background:white;border-radius:4px;padding:10px 14px;width:100%;font:16px system-ui}
+section a{margin-top:8px}section[hidden]{display:none}footer{margin-top:38px}
+figure{margin:32px 0}figure svg{margin:10px 0}h2{margin-top:42px}
+code,pre{font: .88em/1.65 monospace}pre{background:#f1efe9;overflow:auto;padding:14px}
+details{margin:20px 0}summary{cursor:pointer;color:#235889}
+@media(max-width:480px){nav{gap:12px}header nav a:first-child,header nav a:last-child{font-size:14px}}
+</style>
+<header><a href="index.html">Jaewon Yoon</a><nav><a href="about.html">About</a><a href="https://github.com/dante01yoon">GitHub ↗</a></nav></header><main>
+<article>
+<h1>Who gets faster when an LLM request stops?</h1>
+<div class="meta">Jaewon Yoon · Experiments run December 22, 2026 · Published December 24, 2026</div>
+<p>By the time the client closed its connection, the second client had already received 30 tokens.</p>
+<p>That detail was easy to miss in a table of completion times. A server had been writing two answers at once. One client hung up after 32 tokens. The other kept reading. Over 30 trials, the reader who stayed took about 40 milliseconds longer to finish, measured against 30 trials where both clients stayed.</p>
+<p>Why expect a speedup at all? In an earlier test, closing the connection cut the next client’s wait from six seconds to 25 milliseconds. In that test, the second request was still waiting in line.</p>
+<h2>A request with nowhere to run</h2>
+<p>My starting point was a <a href="https://github.com/TanStack/ai/pull/2444">change to TanStack AI</a> that connected a pending read to a cancellation signal. I wanted a way to see when a server could take another job. A second client makes a useful measuring instrument if you give the server exactly one place to run a request.</p>
+<p>The first client asked for a story about a lighthouse keeper. When it received token 32, a second client asked for a single token. The server recorded when that probe arrived and when it acquired the slot. Subtracting the two timestamps gives the probe’s wait.</p>
+<figure><svg viewBox="0 0 540 207" role="img" aria-label="A queued request can start only after the story leaves. In the second test the bystander is already decoding when the story leaves."><g font-family="system-ui" font-size="16" fill="#25241f">
+<text x="0" y="18" font-weight="600">One slot</text><text x="0" y="54">Story</text><text x="0" y="84">Probe</text>
+<path stroke="#235889" stroke-width="11" d="M115 49H314M314 79H362M115 153H314M115 183H532"/>
+<path stroke="#a44528" stroke-width="3" stroke-dasharray="5 4" d="M224 79H314"/>
+<text x="210" y="103" fill="#a44528">waiting</text><text x="372" y="84">starts</text>
+<text x="0" y="126" font-weight="600">Two active streams</text><text x="0" y="158">Story</text><text x="0" y="188">Bystander</text>
+<path stroke="#393832" stroke-width="1.5" d="M314 33V88M314 138V194"/>
+<text x="325" y="54">slot released</text><text x="325" y="158">story cancelled</text></g></svg>
+<figcaption>Figure 1. The dashed segment is the wait measured in the first test. In the second test the bystander is already receiving tokens. Schematic, with time running left to right.</figcaption></figure>
+<p>For example, in trial B-01-003 the server accepted the probe at 801.205 ms and handed it the slot at 826.562 ms. That’s a wait of 25.357 ms. Here’s where that trial sits among the three groups.</p>
+<table><thead><tr><th>First client</th><th>Tokens generated</th><th>Median wait</th></tr></thead><tbody>
+<tr><td>Reads to the end</td><td>256</td><td>6,009.44 ms</td></tr>
+<tr><td>Closes the socket</td><td>33</td><td>25.41 ms</td></tr>
+<tr><td>Sends cancel</td><td>33</td><td>24.96 ms</td></tr>
+</tbody></table>
+<p class="meta">Table 1. Thirty trials per row. Token counts refer to the story. Wait times belong to the probe.</p>
+<p>The server checked for a closed socket or an explicit cancellation message between tokens. In all 60 interrupted runs, one more token finished after the server detected the signal. With explicit cancellation, the original connection stayed open and the client received token 33. A client that closed the socket counted only 32.</p>
+<p>The cutoff explains much of that six-second wait. The harness ignored the model’s end-of-sequence token, forcing the control to generate roughly 224 more tokens while the probe waited. Moving the cutoff near the end of the story would leave much less time to recover.</p>
+<h2>Two streams on the same server</h2>
+<p>The second test used vLLM 0.35.0. It sent two HTTP requests together, with room for up to 16 active sequences. I’ll call the second client the bystander. The clock for that request started just before send and ran until its stream ended.</p>
+<p>In the control group, both clients read 256 tokens. In the disconnect group, the story client closed its stream after receiving 32. Across all 60 trials the bystander received exactly the same 256 token IDs as in a separate solo run. A longer answer couldn’t account for the extra time.</p>
+<figure>
+<svg viewBox="0 0 570 225" role="img" aria-label="Completion times for the bystander request. Both streams open, median 1472.5 milliseconds. Story stream closed, median 1512.1 milliseconds.">
+<g font-family="system-ui" font-size="17" fill="#49473f">
+<text x="10" y="23">Both finish</text><text x="554" y="23" text-anchor="end">1,472.50 ms</text>
+<text x="10" y="114">Story stream closes</text><text x="554" y="114" text-anchor="end">1,512.14 ms</text>
+<circle cx="42.70" cy="58" r="3.3" fill="#235889"><title>1438.415 ms</title></circle><circle cx="47.51" cy="50" r="3.3" fill="#235889"><title>1439.654 ms</title></circle><circle cx="87.46" cy="58" r="3.3" fill="#235889"><title>1449.934 ms</title></circle><circle cx="101.69" cy="58" r="3.3" fill="#235889"><title>1453.596 ms</title></circle><circle cx="111.23" cy="58" r="3.3" fill="#235889"><title>1456.053 ms</title></circle><circle cx="115.78" cy="50" r="3.3" fill="#235889"><title>1457.223 ms</title></circle><circle cx="137.64" cy="58" r="3.3" fill="#235889"><title>1462.848 ms</title></circle><circle cx="151.91" cy="58" r="3.3" fill="#235889"><title>1466.522 ms</title></circle><circle cx="152.42" cy="50" r="3.3" fill="#235889"><title>1466.651 ms</title></circle><circle cx="157.74" cy="66" r="3.3" fill="#235889"><title>1468.021 ms</title></circle><circle cx="161.60" cy="58" r="3.3" fill="#235889"><title>1469.015 ms</title></circle><circle cx="166.33" cy="50" r="3.3" fill="#235889"><title>1470.232 ms</title></circle><circle cx="167.58" cy="66" r="3.3" fill="#235889"><title>1470.553 ms</title></circle><circle cx="174.63" cy="58" r="3.3" fill="#235889"><title>1472.369 ms</title></circle><circle cx="174.85" cy="50" r="3.3" fill="#235889"><title>1472.425 ms</title></circle><circle cx="175.46" cy="66" r="3.3" fill="#235889"><title>1472.581 ms</title></circle><circle cx="177.09" cy="42" r="3.3" fill="#235889"><title>1473.0 ms</title></circle><circle cx="177.22" cy="74" r="3.3" fill="#235889"><title>1473.034 ms</title></circle><circle cx="184.26" cy="58" r="3.3" fill="#235889"><title>1474.846 ms</title></circle><circle cx="204.60" cy="58" r="3.3" fill="#235889"><title>1480.08 ms</title></circle><circle cx="206.45" cy="50" r="3.3" fill="#235889"><title>1480.556 ms</title></circle><circle cx="213.53" cy="58" r="3.3" fill="#235889"><title>1482.38 ms</title></circle><circle cx="216.44" cy="50" r="3.3" fill="#235889"><title>1483.129 ms</title></circle><circle cx="229.19" cy="58" r="3.3" fill="#235889"><title>1486.409 ms</title></circle><circle cx="232.45" cy="50" r="3.3" fill="#235889"><title>1487.249 ms</title></circle><circle cx="235.73" cy="66" r="3.3" fill="#235889"><title>1488.091 ms</title></circle><circle cx="263.73" cy="58" r="3.3" fill="#235889"><title>1495.297 ms</title></circle><circle cx="277.79" cy="58" r="3.3" fill="#235889"><title>1498.917 ms</title></circle><circle cx="280.70" cy="50" r="3.3" fill="#235889"><title>1499.666 ms</title></circle><circle cx="286.03" cy="58" r="3.3" fill="#235889"><title>1501.036 ms</title></circle><path d="M175.15 34v48" stroke="#222" stroke-width="2"/><circle cx="105.20" cy="149" r="3.3" fill="#a44528"><title>1454.501 ms</title></circle><circle cx="149.78" cy="149" r="3.3" fill="#a44528"><title>1465.972 ms</title></circle><circle cx="164.03" cy="149" r="3.3" fill="#a44528"><title>1469.639 ms</title></circle><circle cx="217.39" cy="149" r="3.3" fill="#a44528"><title>1483.373 ms</title></circle><circle cx="217.66" cy="141" r="3.3" fill="#a44528"><title>1483.442 ms</title></circle><circle cx="218.45" cy="157" r="3.3" fill="#a44528"><title>1483.645 ms</title></circle><circle cx="223.88" cy="133" r="3.3" fill="#a44528"><title>1485.043 ms</title></circle><circle cx="263.06" cy="149" r="3.3" fill="#a44528"><title>1495.127 ms</title></circle><circle cx="271.77" cy="149" r="3.3" fill="#a44528"><title>1497.368 ms</title></circle><circle cx="273.45" cy="141" r="3.3" fill="#a44528"><title>1497.8 ms</title></circle><circle cx="274.51" cy="157" r="3.3" fill="#a44528"><title>1498.073 ms</title></circle><circle cx="275.89" cy="133" r="3.3" fill="#a44528"><title>1498.428 ms</title></circle><circle cx="280.85" cy="149" r="3.3" fill="#a44528"><title>1499.704 ms</title></circle><circle cx="281.04" cy="141" r="3.3" fill="#a44528"><title>1499.753 ms</title></circle><circle cx="326.07" cy="149" r="3.3" fill="#a44528"><title>1511.342 ms</title></circle><circle cx="332.25" cy="141" r="3.3" fill="#a44528"><title>1512.933 ms</title></circle><circle cx="338.93" cy="149" r="3.3" fill="#a44528"><title>1514.65 ms</title></circle><circle cx="341.79" cy="141" r="3.3" fill="#a44528"><title>1515.387 ms</title></circle><circle cx="368.30" cy="149" r="3.3" fill="#a44528"><title>1522.21 ms</title></circle><circle cx="372.99" cy="141" r="3.3" fill="#a44528"><title>1523.417 ms</title></circle><circle cx="388.26" cy="149" r="3.3" fill="#a44528"><title>1527.346 ms</title></circle><circle cx="397.17" cy="149" r="3.3" fill="#a44528"><title>1529.64 ms</title></circle><circle cx="407.62" cy="149" r="3.3" fill="#a44528"><title>1532.328 ms</title></circle><circle cx="416.45" cy="149" r="3.3" fill="#a44528"><title>1534.601 ms</title></circle><circle cx="454.49" cy="149" r="3.3" fill="#a44528"><title>1544.392 ms</title></circle><circle cx="461.08" cy="141" r="3.3" fill="#a44528"><title>1546.086 ms</title></circle><circle cx="468.44" cy="149" r="3.3" fill="#a44528"><title>1547.982 ms</title></circle><circle cx="490.29" cy="149" r="3.3" fill="#a44528"><title>1553.603 ms</title></circle><circle cx="505.21" cy="149" r="3.3" fill="#a44528"><title>1557.443 ms</title></circle><circle cx="509.85" cy="141" r="3.3" fill="#a44528"><title>1558.639 ms</title></circle><path d="M329.16 125v48" stroke="#222" stroke-width="2"/>
+<path d="M10 185H554" stroke="#aaa69a"/>
+<text x="10" y="211">1,430</text><text x="282" y="211" text-anchor="middle">1,500</text><text x="554" y="211" text-anchor="end">1,570 ms</text></g></svg>
+<figcaption>Figure 2. Each dot represents one bystander’s completion time in milliseconds. Vertical lines mark medians. Nearby dots are stacked for legibility. Both groups ran on the same T4 session in shuffled order.</figcaption></figure>
+<p>The difference between medians was 39.6 ms, about 2.7%. Resampling the 30 trials in each group 10,000 times gave a 95% bootstrap interval of +23 to +54 ms. That describes variation within this session. Every trial used the same two prompts and the same instrumented server.</p>
+<h2>Where did the gap open?</h2>
+<p>A one-time pause during cancellation would leave a distinctive trace. The gap between the two streams would jump, then stay roughly flat if the clients went back to receiving tokens at the same pace. We can check that prediction with the client logs.</p>
+<figure><svg viewBox="0 0 560 278" role="img" aria-label="Difference in median arrival time, near zero at token 32 and about 39 ms at token 256"><g font-family="system-ui" font-size="17" fill="#49473f"><path d="M53 225.0H536" stroke="#d8d6ce"/><text x="42" y="231.0" text-anchor="end">0</text><path d="M53 177.0H536" stroke="#d8d6ce"/><text x="42" y="183.0" text-anchor="end">10</text><path d="M53 129.0H536" stroke="#d8d6ce"/><text x="42" y="135.0" text-anchor="end">20</text><path d="M53 81.0H536" stroke="#d8d6ce"/><text x="42" y="87.0" text-anchor="end">30</text><path d="M53 33.0H536" stroke="#d8d6ce"/><text x="42" y="39.0" text-anchor="end">40</text><text x="53.0" y="249" text-anchor="middle">1</text><text x="111.59" y="249" text-anchor="middle">32</text><text x="172.07" y="249" text-anchor="middle">64</text><text x="293.03" y="249" text-anchor="middle">128</text><text x="413.99" y="249" text-anchor="middle">192</text><text x="534.95" y="249" text-anchor="middle">256</text><text x="53" y="20">Extra time until token receipt (ms)</text><text x="536" y="273" text-anchor="end">Token number</text><polyline fill="none" stroke="#215a8b" stroke-width="2.5" points="53.0,223.4 54.9,222.8 56.8,221.5 58.7,218.9 60.6,223.3 62.5,218.8 64.3,219.3 66.2,222.5 68.1,223.4 70.0,221.2 71.9,221.8 73.8,221.6 75.7,222.0 77.6,222.3 79.5,218.5 81.3,222.8 83.2,224.7 85.1,221.4 87.0,219.6 88.9,219.4 90.8,221.6 92.7,220.9 94.6,222.5 96.5,222.8 98.4,222.0 100.2,223.2 102.1,222.4 104.0,222.6 105.9,227.0 107.8,221.2 109.7,222.9 111.6,222.0 113.5,225.4 115.4,229.4 117.3,227.8 119.1,227.6 121.0,226.5 122.9,229.0 124.8,224.8 126.7,226.1 128.6,226.5 130.5,223.2 132.4,224.9 134.3,220.8 136.2,220.8 138.1,219.5 139.9,220.9 141.8,218.6 143.7,212.3 145.6,212.8 147.5,209.5 149.4,207.6 151.3,209.0 153.2,210.1 155.1,205.6 156.9,206.3 158.8,208.0 160.7,204.5 162.6,208.6 164.5,202.4 166.4,201.1 168.3,197.9 170.2,200.2 172.1,198.4 174.0,197.9 175.8,196.9 177.7,199.6 179.6,195.5 181.5,195.4 183.4,196.3 185.3,195.1 187.2,194.6 189.1,192.5 191.0,191.3 192.9,192.3 194.8,189.1 196.6,189.4 198.5,188.6 200.4,186.4 202.3,183.5 204.2,187.5 206.1,184.9 208.0,184.0 209.9,184.5 211.8,182.6 213.7,181.1 215.5,179.8 217.4,181.6 219.3,177.7 221.2,177.8 223.1,175.7 225.0,176.2 226.9,176.5 228.8,173.7 230.7,173.6 232.5,172.9 234.4,172.5 236.3,167.8 238.2,171.6 240.1,168.4 242.0,168.5 243.9,167.9 245.8,167.7 247.7,167.7 249.6,166.2 251.4,162.2 253.3,163.2 255.2,163.4 257.1,160.1 259.0,157.8 260.9,161.7 262.8,161.3 264.7,155.1 266.6,156.1 268.5,156.1 270.4,157.4 272.2,156.6 274.1,150.0 276.0,152.4 277.9,148.5 279.8,145.7 281.7,143.1 283.6,142.8 285.5,142.8 287.4,143.5 289.2,137.0 291.1,140.4 293.0,137.1 294.9,138.8 296.8,138.6 298.7,139.5 300.6,140.0 302.5,136.3 304.4,134.3 306.3,127.9 308.1,133.3 310.0,131.5 311.9,129.0 313.8,132.7 315.7,126.1 317.6,130.5 319.5,127.7 321.4,126.4 323.3,127.6 325.2,125.4 327.1,124.6 328.9,124.6 330.8,123.4 332.7,120.5 334.6,121.8 336.5,120.2 338.4,117.3 340.3,117.3 342.2,118.2 344.1,115.9 345.9,115.9 347.8,115.5 349.7,113.0 351.6,112.2 353.5,112.0 355.4,108.8 357.3,108.4 359.2,108.0 361.1,107.4 363.0,103.5 364.8,104.6 366.7,103.5 368.6,104.5 370.5,97.8 372.4,97.0 374.3,98.9 376.2,101.6 378.1,95.2 380.0,99.3 381.9,92.6 383.8,90.5 385.6,95.4 387.5,93.7 389.4,93.9 391.3,85.4 393.2,92.2 395.1,88.7 397.0,87.2 398.9,84.4 400.8,87.7 402.6,81.5 404.5,78.4 406.4,74.6 408.3,80.3 410.2,78.5 412.1,78.8 414.0,74.7 415.9,71.0 417.8,71.9 419.7,73.4 421.5,73.9 423.4,69.1 425.3,72.6 427.2,70.1 429.1,71.7 431.0,68.8 432.9,69.6 434.8,71.1 436.7,70.1 438.6,64.9 440.4,64.7 442.3,58.0 444.2,69.0 446.1,68.6 448.0,63.7 449.9,65.4 451.8,66.8 453.7,58.8 455.6,57.5 457.5,63.7 459.3,59.7 461.2,57.0 463.1,60.9 465.0,57.8 466.9,61.0 468.8,59.4 470.7,62.0 472.6,58.3 474.5,59.3 476.4,48.0 478.2,54.8 480.1,52.7 482.0,55.1 483.9,58.0 485.8,52.1 487.7,56.0 489.6,50.8 491.5,45.7 493.4,48.3 495.3,41.6 497.1,49.0 499.0,46.9 500.9,41.1 502.8,47.1 504.7,34.5 506.6,42.8 508.5,38.0 510.4,44.6 512.3,40.5 514.2,44.2 516.0,40.0 517.9,34.2 519.8,41.0 521.7,40.6 523.6,40.1 525.5,38.5 527.4,39.2 529.3,31.8 531.2,34.5 533.1,38.9 535.0,36.6"/></g></svg><figcaption>Figure 3. For each token number, subtract the control group’s median arrival time from the disconnect group’s median. Positive values mean the bystander reached that token later when the story client left.</figcaption></figure>
+<p>At the bystander’s 32nd token, the gap was 0.62 ms. At token 128 it was 18.31 ms. By token 256 it was 39.25 ms. Stream completion adds a little more time. The growing gap makes a single pause a poor explanation on its own.</p>
+<p>Two streams had only 255 logged chunks for 256 tokens, one in each group. Using the 128th chunk as a proxy for token 128 could shift the measurement. Instead, for each trial I used the first chunk whose cumulative count reached the token in question.</p>
+<pre><code>def arrival_ms(request, token):
+    for time_ns, count in request["chunks"]:
+        if count &gt;= token:
+            return (time_ns - request["t_send"]) / 1e6
+    raise ValueError("stream ended early")</code></pre>
+<p>There’s another way to check the pattern. Measure the span from token 32 to token 256 within each trial, then take the median. The control took 1,248.74 ms and the disconnect group took 1,282.03 ms. That 33.29 ms difference needn’t equal the difference between points on the chart. Taking a median changes which observation sits in the middle.</p>
+<h2>Following one cancellation</h2>
+<p>Trial F-D04-005 is the one where the bystander had received 30 tokens. The table uses the instant just before the story client called <code>resp.close()</code> as zero. Both processes read the same machine’s monotonic clock.</p>
+<table><thead><tr><th>Event</th><th>Elapsed</th></tr></thead><tbody>
+<tr><td>Scheduler starts cancellation</td><td>4.129 ms</td></tr>
+<tr><td>Two cache blocks returned</td><td>4.172 ms</td></tr>
+<tr><td>First discarded result logged</td><td>4.290 ms</td></tr>
+<tr><td>Last discarded result logged</td><td>9.602 ms</td></tr>
+</tbody></table>
+<p>The key-value cache holds information about tokens the model has already processed. When the scheduler released the story’s blocks, the pool’s free count rose from 9,915 to 9,917. About 5.43 ms later, the scheduler logged the last discarded result. The story’s output count stayed at 32 throughout.</p>
+<p>Across the 30 disconnects, the median time to return blocks was 4.17 ms. In 29 cases, the scheduler subsequently discarded two step results. In the remaining case it discarded one. We have timestamps for processing those results. We don’t have a GPU trace that would tell us when the kernels finished or how much of a shared step belonged to the story.</p>
+<h2>The comparison I’d run next</h2>
+<p>It’s tempting to blame a change in batch size. The solo reference ran near the beginning of the session, though, and both groups got slower over time. The control median rose from 1,467 ms in the first half to 1,482 ms in the second. I’d mix solo trials into the same random order and repeat the run with scheduler tracing disabled.</p>
+<p>To test who benefits, I’d set vLLM’s sequence limit to two, start both streams, then send a third request. I’d verify that the third request actually queues before closing the story stream. One trial could then answer both questions. How soon does the third request start? How quickly does the second one finish?</p>
+<h2>Check the numbers</h2>
+<p>Both tests used Qwen2.5-0.5B-Instruct in FP16 on a Colab T4. The first used a custom TCP server. The second used local HTTP with prefix caching disabled. The engines and timing boundaries differ, so a speed ratio across tests would be misleading.</p>
+<p>Download <a download href="queue.csv">queue.csv</a>, <a download href="pairs.csv">pairs.csv</a> and <a download href="analyze.py">analyze.py</a> into one folder. Run <code>python3 analyze.py</code> to recompute the medians from 150 trial rows. The extracts exclude pilots and warm-ups.</p>
+<details><summary>Column definitions and measurement limits</summary><p>Queue groups A, B and C mean full generation, socket close and explicit cancel. Accepted and acquired times refer to the probe. Generated and received counts refer to the story. In pairs, N means normal and D means disconnect. Each t column gives the bystander’s elapsed milliseconds to that token. The end column includes stream shutdown. Target fields describe the story. Empty cells mean no close event. These extracts omit prompts, token IDs and server logs.</p></details>
+<aside>AI agents implemented and ran the harnesses, checked the recorded timings and drafted this article. The measurements cover one model and one workload. GPU billing was outside the experiment.</aside></article></main><footer><span>Jaewon Yoon · Dante</span><a href="index.html">Research notes</a></footer></html>

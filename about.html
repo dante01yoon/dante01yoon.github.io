@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://dante01yoon.github.io/about.html">
+<title>About · Jaewon Yoon</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(36px,8vw,90px) 24px 55px;max-width:730px;background:#fdfcf9;color:#25241f;font:19px/1.62 Georgia,serif}
+header,footer{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+header a:first-child{font: bold 29px Georgia;letter-spacing:-1px;color:inherit;text-decoration:none}
+a{color:#235889;text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{color:#94361f}
+h1,h2{line-height:1.18;letter-spacing:-.025em}
+h1{font-size:clamp(32px,5vw,41px);margin:40px 0 15px}
+h2{font-size:24px;margin:36px 0 10px}
+p{margin:14px 0}
+small,footer,header a:last-child,figcaption,.meta{font:14px/1.55 system-ui,sans-serif;color:#605f57}
+#home{scroll-margin-top:180px}#home>p{max-width:595px;margin:26px 0 44px}
+#home h2{font:600 14px system-ui;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid #d8d6ce;padding-bottom:12px}
+section{margin:24px 0 29px}
+section a{font-size:23px;line-height:1.28;display:block;margin-bottom:8px}
+section p{font-size:17px;margin:0;color:#514f49}
+footer{border-top:1px solid #d8d6ce;padding-top:16px;margin-top:52px;flex-wrap:wrap}
+article{display:block}
+body:has(article:target) #home{display:none}
+article:target{display:block;scroll-margin-top:180px}
+.meta{margin:14px 0 25px}
+figure{margin:28px 0}
+svg{width:100%;display:block;height:auto}
+figcaption{margin-top:10px}
+table{border-collapse:collapse;font:16px/1.45 system-ui;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:11px 5px;border-bottom:1px solid #d8d6ce;text-align:right}
+td:first-child,th:first-child{text-align:left}
+aside{border-left:2px solid #bdb7a8;padding-left:15px;margin:32px 0;font:14px/1.6 system-ui;color:#55534d}
+@media(max-width:490px){body{font-size:18px;padding-inline:19px}table{font-size:14px}header a:first-child{font-size:26px}}
+
+nav{display:flex;gap:22px;font:15px system-ui}header nav a:first-child,header nav a:last-child{font:15px system-ui;color:#235889;text-decoration:underline}
+#home>p{margin-bottom:25px}input{border:1px solid #c9c7bf;background:white;border-radius:4px;padding:10px 14px;width:100%;font:16px system-ui}
+section a{margin-top:8px}section[hidden]{display:none}footer{margin-top:38px}
+figure{margin:32px 0}figure svg{margin:10px 0}h2{margin-top:42px}
+code,pre{font: .88em/1.65 monospace}pre{background:#f1efe9;overflow:auto;padding:14px}
+details{margin:20px 0}summary{cursor:pointer;color:#235889}
+@media(max-width:480px){nav{gap:12px}header nav a:first-child,header nav a:last-child{font-size:14px}}
+</style>
+<header><a href="index.html">Jaewon Yoon</a><nav><a href="about.html">About</a><a href="https://github.com/dante01yoon">GitHub ↗</a></nav></header><main>
+<h1>About</h1>
+<p>I'm Jaewon Yoon. I also go by Dante. I work on software for AI applications, write books and teach programming.</p>
+<p>A lot of my work starts in the browser. In <a href="https://github.com/TanStack/ai/pull/2444">TanStack AI #2444</a>, the question was what to do with a pending read when the view goes away. That left me curious about the other end of the connection. How long does a server keep working for a client that has stopped listening?</p>
+<p>That question led to <a href="cancellation.html">two experiments on inference servers</a>. I keep the data and calculation code alongside each note so readers can check the numbers. I also describe where AI agents helped with implementation, analysis and writing.</p>
+<p>You can find my open source work on <a href="https://github.com/dante01yoon">GitHub</a>.</p></main><footer><span>Jaewon Yoon · Dante</span><a href="index.html">Research notes</a></footer></html>
