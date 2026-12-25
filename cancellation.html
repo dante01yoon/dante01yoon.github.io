@@ -58,6 +58,11 @@ details{margin:20px 0}summary{cursor:pointer;color:#235889}
 .trace .story{background:#fcf0e8;color:#823611;border-color:#a44528}
 #trace,#setup{scroll-margin-top:20px}
 @media(max-width:580px){.setup{grid-template-columns:1fr}.trace div{grid-template-columns:89px 1fr;gap:8px;padding:9px 7px}.trace{font-size:14px}}
+.sample{font-size:15px;margin:1.4em 0}
+.sample caption{text-align:left;font:15px/1.5 system-ui;color:#575750;margin-bottom:.5em}
+.sample tbody th{font-weight:400;white-space:nowrap}
+.sample .focus>*{background:#eaf1f8;color:#213f60;font-weight:600}
+@media(max-width:490px){.sample{font-size:clamp(12px,3.5vw,14px)}.sample :is(td,th){padding:9px 2px}}
 </style>
 <header><a href="index.html">Jaewon Yoon</a><nav><a href="about.html">About</a><a href="https://github.com/dante01yoon">GitHub ↗</a></nav></header><main>
 <article>
@@ -99,8 +104,13 @@ details{margin:20px 0}summary{cursor:pointer;color:#235889}
 <text x="325" y="54">slot released</text><text x="325" y="158">story cancelled</text></g></svg>
 <figcaption>Figure 1b. The dashed segment is the wait measured in the first test. In the second test the bystander is already receiving tokens. Schematic, with time running left to right.</figcaption></figure>
 <h2 id="trace">Reading one row of the log</h2>
-<p>Look at the fourth data row in <a href="queue.csv" download>queue.csv</a>. Its ID is <code>B-01-003</code>. The letter <strong>B</strong> means socket close. <strong>01</strong> marks the first time that condition came up. <strong>003</strong> is its position in the shuffled run, counting from zero. Three A trials happened to come first.</p>
+<p>The fourth row of data in <a href="queue.csv" download>queue.csv</a> is <code>B-01-003</code>. The letter <strong>B</strong> means socket close. <strong>01</strong> marks the first time that condition came up. <strong>003</strong> is its position in the shuffled run, counting from zero. Three A trials happened to come first.</p>
 <p>The harness shuffled 30 trials per group with seed 0 and excluded three warm-ups. For each trial it subtracted the story client’s send timestamp from every <code>time.perf_counter_ns()</code> reading, then converted nanoseconds to milliseconds.</p>
+<table class="sample" id="queue-sample"><caption>First trial in each group from queue.csv (3 of 90). Times in ms. The probe waits from acceptance until it gets the slot.</caption><thead><tr><th scope="col">Trial</th><th scope="col">Accepted</th><th scope="col">Got slot</th><th scope="col">Wait</th></tr></thead><tbody>
+<tr><th scope="row">A-01-000</th><td>1110.227</td><td>6800.227</td><td>5690.000</td></tr>
+<tr class="focus"><th scope="row">B-01-003</th><td>801.205</td><td>826.562</td><td>25.357</td></tr>
+<tr><th scope="row">C-01-007</th><td>811.067</td><td>836.310</td><td>25.243</td></tr>
+</tbody></table>
 <figure class="trace" aria-label="Trial B-01-003 event trace">
 <div><strong>0.000 ms</strong><span>Story client starts its request.</span></div>
 <div><strong>800.006 ms</strong><span>Token 32 arrives. The client schedules the probe at 800.007 ms.</span></div>
@@ -134,6 +144,14 @@ details{margin:20px 0}summary{cursor:pointer;color:#235889}
 <text x="10" y="211">1,430</text><text x="282" y="211" text-anchor="middle">1,500</text><text x="554" y="211" text-anchor="end">1,570 ms</text></g></svg>
 <figcaption>Figure 2. Each dot represents one bystander’s completion time in milliseconds. Vertical lines mark medians. Nearby dots are stacked for legibility. Both groups ran on the same T4 session in shuffled order.</figcaption></figure>
 <p>The difference between medians was 39.6 ms, about 2.7%. Resampling the 30 trials in each group 10,000 times gave a 95% bootstrap interval of +23 to +54 ms. That describes variation within this session. Every trial used the same two prompts and the same instrumented server.</p>
+<table class="sample" id="pairs-sample"><caption>First 6 of 60 trials in pairs.csv, in run order. Each column shows elapsed ms from the bystander’s request. N means both streams finished. In D, the story client disconnected.</caption><thead><tr><th scope="col">Trial</th><th scope="col">Token 32</th><th scope="col">Token 256</th><th scope="col">End</th></tr></thead><tbody>
+<tr><th scope="row">F-N01-000</th><td>218.76</td><td>1449.89</td><td>1449.93</td></tr>
+<tr><th scope="row">F-D01-001</th><td>199.41</td><td>1454.31</td><td>1454.50</td></tr>
+<tr><th scope="row">F-N02-002</th><td>238.45</td><td>1470.51</td><td>1470.55</td></tr>
+<tr><th scope="row">F-D02-003</th><td>226.60</td><td>1483.29</td><td>1483.44</td></tr>
+<tr><th scope="row">F-D03-004</th><td>224.48</td><td>1483.24</td><td>1483.37</td></tr>
+<tr class="focus"><th scope="row">F-D04-005</th><td>221.82</td><td>1483.51</td><td>1483.64</td></tr>
+</tbody></table>
 <h2>Where did the gap open?</h2>
 <p>The dots in Figure 2 put most of the slower finishes in the disconnect group. Did the extra time appear all at once, or accumulate over the rest of the answer?</p>
 <p>A one-time pause during cancellation would leave a distinctive trace. The gap between the two streams would jump, then stay roughly flat if the clients went back to receiving tokens at the same pace. We can check that prediction with the client logs.</p>
