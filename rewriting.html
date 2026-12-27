@@ -67,7 +67,7 @@ details{margin:20px 0}summary{cursor:pointer;color:#235889}
 <header><a href="index.html">Jaewon Yoon</a><nav><a href="about.html">About</a><a href="https://github.com/dante01yoon">GitHub ↗</a></nav></header><main>
 <article>
 <h1>Does a bigger model get past an AI detector?</h1>
-<div class="meta">Jaewon Yoon · Experiments run December 26, 2026 · Published December 26, 2026</div>
+<div class="meta">Jaewon Yoon · Experiments run December 26, 2026 · Published December 27, 2026</div>
 <p><a href="https://github.com/dante01yoon/slop-zero">slop-zero</a> is my open source tool for cleaning up AI-sounding prose. It scores a text, asks a language model to rewrite it, scores the result and tries again if the score is still high. On my Mac the rewriting falls to a 4B model, small enough to run beside everything else.</p>
 <p>Plenty of rewrites still got flagged. The model’s size was the obvious suspect, and nothing larger had been measured. So I ran the same test with bigger models on a rented GPU.</p>
 <p>It didn’t. A 12B model passed about as often as the 4B one. What did change the outcome was who had written the text in the first place, and which detector was doing the judging.</p>
