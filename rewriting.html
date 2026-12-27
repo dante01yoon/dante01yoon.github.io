@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://dante01yoon.github.io/rewriting.html">
+<title>Does a bigger model get past an AI detector? · Jaewon Yoon</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(36px,8vw,90px) 24px 55px;max-width:730px;background:#fdfcf9;color:#25241f;font:19px/1.62 Georgia,serif}
+header,footer{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+header a:first-child{font: bold 29px Georgia;letter-spacing:-1px;color:inherit;text-decoration:none}
+a{color:#235889;text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{color:#94361f}
+h1,h2{line-height:1.18;letter-spacing:-.025em}
+h1{font-size:clamp(32px,5vw,41px);margin:40px 0 15px}
+h2{font-size:24px;margin:36px 0 10px}
+p{margin:14px 0}
+small,footer,header a:last-child,figcaption,.meta{font:14px/1.55 system-ui,sans-serif;color:#605f57}
+#home{scroll-margin-top:180px}#home>p{max-width:595px;margin:26px 0 44px}
+#home h2{font:600 14px system-ui;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid #d8d6ce;padding-bottom:12px}
+section{margin:24px 0 29px}
+section a{font-size:23px;line-height:1.28;display:block;margin-bottom:8px}
+section p{font-size:17px;margin:0;color:#514f49}
+footer{border-top:1px solid #d8d6ce;padding-top:16px;margin-top:52px;flex-wrap:wrap}
+article{display:block}
+body:has(article:target) #home{display:none}
+article:target{display:block;scroll-margin-top:180px}
+.meta{margin:14px 0 25px}
+figure{margin:28px 0}
+svg{width:100%;display:block;height:auto}
+figcaption{margin-top:10px}
+table{border-collapse:collapse;font:16px/1.45 system-ui;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:11px 5px;border-bottom:1px solid #d8d6ce;text-align:right}
+td:first-child,th:first-child{text-align:left}
+aside{border-left:2px solid #bdb7a8;padding-left:15px;margin:32px 0;font:14px/1.6 system-ui;color:#55534d}
+@media(max-width:490px){body{font-size:18px;padding-inline:19px}table{font-size:14px}header a:first-child{font-size:26px}}
+
+nav{display:flex;gap:22px;font:15px system-ui}header nav a:first-child,header nav a:last-child{font:15px system-ui;color:#235889;text-decoration:underline}
+#home>p{margin-bottom:25px}input{border:1px solid #c9c7bf;background:white;border-radius:4px;padding:10px 14px;width:100%;font:16px system-ui}
+section a{margin-top:8px}section[hidden]{display:none}footer{margin-top:38px}
+figure{margin:32px 0}figure svg{margin:10px 0}h2{margin-top:42px}
+code,pre{font: .88em/1.65 monospace}pre{background:#f1efe9;overflow:auto;padding:14px}
+details{margin:20px 0}summary{cursor:pointer;color:#235889}
+@media(max-width:480px){nav{gap:12px}header nav a:first-child,header nav a:last-child{font-size:14px}}
+
+.setup,.trace{font:15px/1.45 system-ui,sans-serif}
+.setup{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px}
+.setup>div{text-align:center}
+.setup b,.setup span{display:block}
+.setup b{margin-bottom:14px;color:#214e75}
+.setup span{border:1px solid #a5b8c8;padding:9px 4px;background:#f1f6fa}
+.setup em{display:block;padding:6px;font:14px/1.4 system-ui;color:#535148}
+.setup .measure{border-color:#c4987c;background:#fbefe7;color:#783414}
+.setup figcaption{grid-column:1/-1;margin:0;text-align:left}
+.trace div{display:grid;grid-template-columns:106px 1fr;gap:12px;border-left:3px solid #cecac0;padding:9px 10px}
+.trace strong{font-variant-numeric:tabular-nums}
+.trace .probe{background:#eaf2f9;color:#174d79;border-color:#235889}
+.trace .story{background:#fcf0e8;color:#823611;border-color:#a44528}
+#trace,#setup{scroll-margin-top:20px}
+@media(max-width:580px){.setup{grid-template-columns:1fr}.trace div{grid-template-columns:89px 1fr;gap:8px;padding:9px 7px}.trace{font-size:14px}}
+.sample{font-size:15px;margin:1.4em 0}
+.sample caption{text-align:left;font:15px/1.5 system-ui;color:#575750;margin-bottom:.5em}
+.sample tbody th{font-weight:400;white-space:nowrap}
+.sample .focus>*{background:#eaf1f8;color:#213f60;font-weight:600}
+@media(max-width:490px){.sample{font-size:clamp(12px,3.5vw,14px)}.sample :is(td,th){padding:9px 2px}}
+</style>
+<header><a href="index.html">Jaewon Yoon</a><nav><a href="about.html">About</a><a href="https://github.com/dante01yoon">GitHub ↗</a></nav></header><main>
+<article>
+<h1>Does a bigger model get past an AI detector?</h1>
+<div class="meta">Jaewon Yoon · Experiments run December 26, 2026 · Published December 26, 2026</div>
+<p><a href="https://github.com/dante01yoon/slop-zero">slop-zero</a> is my open source tool for cleaning up AI-sounding prose. It scores a text, asks a language model to rewrite it, scores the result and tries again if the score is still high. On my Mac the rewriting falls to a 4B model, small enough to run beside everything else.</p>
+<p>Plenty of rewrites still got flagged. The model’s size was the obvious suspect, and nothing larger had been measured. So I ran the same test with bigger models on a rented GPU.</p>
+<p>It didn’t. A 12B model passed about as often as the 4B one. What did change the outcome was who had written the text in the first place, and which detector was doing the judging.</p>
+<h2 id="setup">Two kinds of AI text</h2>
+<p>The texts come from <a href="https://huggingface.co/datasets/sloptotal/slopbench">SlopBench 2026</a>. One group holds 39 English texts that an AI wrote from start to finish. The other holds 36 essays by people whose first language isn’t English, later polished by GPT-4. I set both aside while tuning the prompts.</p>
+<p>By default slop-zero judges English with two checks. One is a list of style rules. The other is <a href="https://huggingface.co/ShantanuT01/vanguard-ai-text-detector">vanguard</a>, a trained classifier. A text passes when neither scores it above 35% and their average stays at or under 25%.</p>
+<p>Three larger models first competed on a separate set of 55 texts. The 4B model, <code>qwen3.5:4b</code>, passed 23 of them. <code>gemma4:12b</code> passed 22, <code>gemma3:12b</code> 20 and <code>gemma4:26b</code> 18. The best of the larger three then got one run at the texts I’d set aside.</p>
+<table><thead><tr><th>Texts that pass</th><th>Original</th><th>4B</th><th>12B</th></tr></thead><tbody>
+<tr><td>Written by AI (39)</td><td>5</td><td>7</td><td>6</td></tr>
+<tr><td>Polished by AI (36)</td><td>6</td><td>19</td><td>20</td></tr>
+</tbody></table>
+<p class="meta">Table 1. Verdict of the two default checks, before and after rewriting. 4B is qwen3.5:4b, 12B is gemma4:12b. One run per model.</p>
+<p>The two models finish one text apart in both rows. The rows themselves have little in common. Rewriting tripled the passes among polished essays, far more than chance would explain (exact McNemar test, p &lt; 0.001 for each model). Among the texts AI wrote alone, gaining one or two is what luck looks like.</p>
+<h2>The detector in the loop</h2>
+<p>Tripled passes sound like a win. Then I looked at two detectors that slop-zero no longer uses by default, <code>desklib</code> and <code>roberta</code>. They score every rewrite in this test, but the rewriter never hears what they say.</p>
+<figure><svg viewBox="0 0 558 420" role="img" aria-label="AI scores for 36 polished essays. Vanguard put 6 below its 35 percent line before rewriting and 20 after. Desklib put none below the line after rewriting."><g font-family="system-ui" font-size="16" fill="#49473f"><text x="14" y="18" fill="#25241f">vanguard, before</text><rect x="15.0" y="93.6" width="24.5" height="8.4" fill="#235889"><title>0 to 5%: 4 essays</title></rect><rect x="68.0" y="97.8" width="24.5" height="4.2" fill="#235889"><title>10 to 15%: 2 essays</title></rect><rect x="333.0" y="99.9" width="24.5" height="2.1" fill="#235889"><title>60 to 65%: 1 essays</title></rect><rect x="386.0" y="99.9" width="24.5" height="2.1" fill="#235889"><title>70 to 75%: 1 essays</title></rect><rect x="412.5" y="99.9" width="24.5" height="2.1" fill="#235889"><title>75 to 80%: 1 essays</title></rect><rect x="465.5" y="99.9" width="24.5" height="2.1" fill="#235889"><title>85 to 90%: 1 essays</title></rect><rect x="492.0" y="97.8" width="24.5" height="4.2" fill="#235889"><title>90 to 95%: 2 essays</title></rect><rect x="518.5" y="51.6" width="24.5" height="50.4" fill="#235889"><title>95 to 100%: 24 essays</title></rect><path d="M14 102H544" stroke="#aaa69a"/><path d="M199.5 30V107" stroke="#393832" stroke-width="1.5" stroke-dasharray="5 4"/><text x="190" y="44" text-anchor="end">6 below</text><text x="209" y="44">30 flagged</text><text x="14" y="150" fill="#25241f">vanguard, after</text><rect x="15.0" y="202.5" width="24.5" height="31.5" fill="#235889"><title>0 to 5%: 15 essays</title></rect><rect x="68.0" y="229.8" width="24.5" height="4.2" fill="#235889"><title>10 to 15%: 2 essays</title></rect><rect x="121.0" y="229.8" width="24.5" height="4.2" fill="#235889"><title>20 to 25%: 2 essays</title></rect><rect x="174.0" y="231.9" width="24.5" height="2.1" fill="#235889"><title>30 to 35%: 1 essays</title></rect><rect x="200.5" y="231.9" width="24.5" height="2.1" fill="#235889"><title>35 to 40%: 1 essays</title></rect><rect x="253.5" y="231.9" width="24.5" height="2.1" fill="#235889"><title>45 to 50%: 1 essays</title></rect><rect x="280.0" y="231.9" width="24.5" height="2.1" fill="#235889"><title>50 to 55%: 1 essays</title></rect><rect x="306.5" y="231.9" width="24.5" height="2.1" fill="#235889"><title>55 to 60%: 1 essays</title></rect><rect x="386.0" y="227.7" width="24.5" height="6.3" fill="#235889"><title>70 to 75%: 3 essays</title></rect><rect x="465.5" y="231.9" width="24.5" height="2.1" fill="#235889"><title>85 to 90%: 1 essays</title></rect><rect x="518.5" y="217.2" width="24.5" height="16.8" fill="#235889"><title>95 to 100%: 8 essays</title></rect><path d="M14 234H544" stroke="#aaa69a"/><path d="M199.5 162V239" stroke="#393832" stroke-width="1.5" stroke-dasharray="5 4"/><text x="190" y="176" text-anchor="end">20 below</text><text x="209" y="176">16 flagged</text><text x="14" y="282" fill="#25241f">desklib, after</text><rect x="412.5" y="363.9" width="24.5" height="2.1" fill="#a44528"><title>75 to 80%: 1 essays</title></rect><rect x="465.5" y="363.9" width="24.5" height="2.1" fill="#a44528"><title>85 to 90%: 1 essays</title></rect><rect x="492.0" y="359.7" width="24.5" height="6.3" fill="#a44528"><title>90 to 95%: 3 essays</title></rect><rect x="518.5" y="300.9" width="24.5" height="65.1" fill="#a44528"><title>95 to 100%: 31 essays</title></rect><path d="M14 366H544" stroke="#aaa69a"/><path d="M199.5 294V371" stroke="#393832" stroke-width="1.5" stroke-dasharray="5 4"/><text x="190" y="308" text-anchor="end">0 below</text><text x="209" y="308">36 flagged</text><text x="14" y="392">0%</text><text x="199.5" y="392" text-anchor="middle">35%</text><text x="544" y="392" text-anchor="end">100%</text><text x="279" y="414" text-anchor="middle">AI score</text></g></svg>
+<figcaption>Figure 1. AI scores for the 36 polished essays, rewritten by the 4B model. Each bar covers five points, and the dashed line marks 35%. One of the 20 essays below the line still failed because its average with the style rules was over 25%.</figcaption></figure>
+<p>After rewriting, the median vanguard score fell from 100% to 22%. Desklib still flagged all 36 essays. So did roberta. Take <code>mixed-toefl-polished-0076</code>, which vanguard marked down from 100% to 4.6%. Desklib gave the same rewrite 99.5%.</p>
+<p>Vanguard is the one whose score goes back into the loop. The rewriter gets up to three attempts to satisfy it, and satisfying it is most of what the rewriting achieved. An essay that satisfies one detector hasn’t become human in any sense the others recognize.</p>
+<p>The obvious next move was to put all of them in the loop. I tried it with the 12B model on the English tuning texts, with desklib and roberta as extra targets. Out of 43 texts, desklib’s flags went from 41 to 40 and roberta’s from 41 to 42. The code for that option is now a <a href="https://github.com/dante01yoon/slop-zero/pull/9">closed pull request</a>.</p>
+<h2>What the rewrite did to the meaning</h2>
+<p>A pass is worth little if the essay now says something else. slop-zero runs a second model to reject rewrites that drop or invent claims. To see what slipped by it, two AI readers compared 20 originals with their rewrites in shuffled order, without being told which model wrote which. One of them had read the 4B versions before.</p>
+<table><thead><tr><th>Meaning changed</th><th>4B</th><th>12B</th></tr></thead><tbody>
+<tr><td>Reader who wrote the code</td><td>5 of 10</td><td>7 of 12</td></tr>
+<tr><td>Reader who didn’t</td><td>9 of 10</td><td>9 of 12</td></tr>
+</tbody></table>
+<p class="meta">Table 2. Only texts the model actually changed are counted. The sample of 20 includes six Korean texts, which the other tables leave out.</p>
+<p>I’d already published the 5. The agent that built the meaning check had also graded it, and it graded kindly. The second reader failed four more of the same ten rewrites, mostly over a dropped hedge or a small omission. I’ve since <a href="https://github.com/dante01yoon/slop-zero/pull/10">corrected the number</a>.</p>
+<p>Some of these are easy to miss. “May be the sole driving force” turned into “will probably be the only thing”. Others would annoy anyone who had to sign the essay. A writer who said “my English was not strong” was made to say “I did not know their dialect well”. The automatic check approved both.</p>
+<h2>A check that quietly stopped checking</h2>
+<p>Two of the runs had to be thrown away. The larger models filled the GPU, the meaning check couldn’t load, and slop-zero logged a warning and carried on. It returned rewrites that nothing had checked, looking exactly like the ones that had passed.</p>
+<p>A bigger model makes that failure more likely, since it takes the memory the check needs. <a href="https://github.com/dante01yoon/slop-zero/pull/11">The fix</a> returns an error instead.</p>
+<h2>What I’m keeping</h2>
+<p>The default models stay where they are. slop-zero will keep trying to help people whose own drafts get flagged after an AI polish, because that’s where rewriting moved the verdict. I won’t claim it can carry a fully generated text past a detector. And whichever text you start from, read the rewrite against your draft before you use it.</p>
+<p>Next I’d let the loop see one detector and judge the result only by another. If passing the first tells you nothing about the second, the score inside the loop is just a stopping rule.</p>
+<h2>Check the numbers</h2>
+<p>Download <a download href="rewriting.csv">rewriting.csv</a>, <a download href="reading.csv">reading.csv</a> and <a download href="analyze-rewriting.py">analyze-rewriting.py</a> into one folder. Run <code>python3 analyze-rewriting.py</code> to recompute both tables and the detector counts. The tuning scores and the full method are in the <a href="https://github.com/dante01yoon/slop-zero/blob/main/docs/rewrite-evaluation.md">rewrite evaluation</a>.</p>
+<details><summary>Column definitions and measurement limits</summary><p>Each row of rewriting.csv is one text and one model. The group is ai or polished. Scores run from 0 to 100, and 35 or more counts as flagged. The files hold ids and scores but no texts, because some SlopBench sources allow research use only. The prompts were tuned on the 4B model, so a larger one might do better with its own. The 4B model had already run on these texts in an earlier comparison. No commercial detector was tested. The GPU was one NVIDIA L4 on Cloud Run for 1 hour 58 minutes, about $2.72 at list prices, failed runs included.</p></details>
+<aside>AI agents wrote and ran the experiments, read the rewrites for meaning, checked the numbers and drafted this article. The draft followed slop-zero’s writing rules and passes its default checks, with 10% on the style rules and 0.1% on vanguard. An AI wrote it anyway, which is a fair reminder of what a pass can tell you.</aside></article></main><footer><span>Jaewon Yoon · Dante</span><a href="index.html">Research notes</a></footer></html>
