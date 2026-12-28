@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://dante01yoon.github.io/counting.html">
+<title>Counting on a budget of 400,043 questions · Jaewon Yoon</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(36px,8vw,90px) 24px 55px;max-width:730px;background:#fdfcf9;color:#25241f;font:19px/1.62 Georgia,serif}
+header,footer{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+header a:first-child{font: bold 29px Georgia;letter-spacing:-1px;color:inherit;text-decoration:none}
+a{color:#235889;text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{color:#94361f}
+h1,h2{line-height:1.18;letter-spacing:-.025em}
+h1{font-size:clamp(32px,5vw,41px);margin:40px 0 15px}
+h2{font-size:24px;margin:36px 0 10px}
+p{margin:14px 0}
+small,footer,header a:last-child,figcaption,.meta{font:14px/1.55 system-ui,sans-serif;color:#605f57}
+#home{scroll-margin-top:180px}#home>p{max-width:595px;margin:26px 0 44px}
+#home h2{font:600 14px system-ui;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid #d8d6ce;padding-bottom:12px}
+section{margin:24px 0 29px}
+section a{font-size:23px;line-height:1.28;display:block;margin-bottom:8px}
+section p{font-size:17px;margin:0;color:#514f49}
+footer{border-top:1px solid #d8d6ce;padding-top:16px;margin-top:52px;flex-wrap:wrap}
+article{display:block}
+body:has(article:target) #home{display:none}
+article:target{display:block;scroll-margin-top:180px}
+.meta{margin:14px 0 25px}
+figure{margin:28px 0}
+svg{width:100%;display:block;height:auto}
+figcaption{margin-top:10px}
+table{border-collapse:collapse;font:16px/1.45 system-ui;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:11px 5px;border-bottom:1px solid #d8d6ce;text-align:right}
+td:first-child,th:first-child{text-align:left}
+aside{border-left:2px solid #bdb7a8;padding-left:15px;margin:32px 0;font:14px/1.6 system-ui;color:#55534d}
+@media(max-width:490px){body{font-size:18px;padding-inline:19px}table{font-size:14px}header a:first-child{font-size:26px}}
+
+nav{display:flex;gap:22px;font:15px system-ui}header nav a:first-child,header nav a:last-child{font:15px system-ui;color:#235889;text-decoration:underline}
+#home>p{margin-bottom:25px}input{border:1px solid #c9c7bf;background:white;border-radius:4px;padding:10px 14px;width:100%;font:16px system-ui}
+section a{margin-top:8px}section[hidden]{display:none}footer{margin-top:38px}
+figure{margin:32px 0}figure svg{margin:10px 0}h2{margin-top:42px}
+code,pre{font: .88em/1.65 monospace}pre{background:#f1efe9;overflow:auto;padding:14px}
+details{margin:20px 0}summary{cursor:pointer;color:#235889}
+@media(max-width:480px){nav{gap:12px}header nav a:first-child,header nav a:last-child{font-size:14px}}
+</style>
+<header><a href="index.html">Jaewon Yoon</a><nav><a href="about.html">About</a><a href="https://github.com/dante01yoon">GitHub ↗</a></nav></header><main>
+<article>
+<h1>Counting on a budget of 400,043 questions</h1>
+<p class="meta">Jaewon Yoon · Experiments completed December 28, 2026 · Published December 28, 2026</p>
+<p>There were 2,074 positive rows in a table. One run counted 2,089. A second run on the same table counted 2,071. Both had enough budget for the average cost of checking every row. Neither could afford to finish the job the same way it started.</p>
+<p>The interesting part of that 15-row miss is where the estimate came from. With 32 rows left, the algorithm read part of every row and sampled just four for the rest. Each sampled correction carried the weight of eight rows.</p>
+<h2>Where the question came from</h2>
+<p>An earlier experiment asked how many answers a grader could skip. For pass@k, a grader checking whether any of k answers is correct can stop at the first success. That already saves work. A proposed shortcut that sometimes guessed the outcome had to stay within one percentage point of the target in expectation at every difficulty. On recorded LiveCodeBench and CodeContests grades the estimated savings over early stopping fell short of the project's 5% target. We dropped that proposal.</p>
+<p>That experiment put a limit on bias. The next question put a limit on work. Suppose the grader has a fixed number of checks to spend across a whole test. What could it still learn about the total score if it ran short? To study that question we replaced answers with a table of bits. This change leaves out the cost of generating answers and the fallibility of a real grader.</p>
+<h2>Two checks, sometimes three</h2>
+<p>Consider a row of three bits. Its score is one if at least two bits are one. Read the bits in random order. If the first two agree, the third cannot change the result.</p>
+<figure>
+<svg viewBox="0 0 332 197" role="img" aria-labelledby="tree">
+<title id="tree">On a row containing two ones and one zero, two of six orders finish after two reads and four require a third.</title>
+<g fill="none" stroke="#888479" stroke-width="1.4"><path d="M166 36V55H77V87M166 55H251V87"/></g>
+<g font-family="system-ui" text-anchor="middle" fill="#25241f" font-size="13">
+<text x="166" y="24" font-weight="600">Shuffle the row  1  1  0</text>
+<rect x="3" y="87" width="148" height="68" rx="4" fill="#e1eee8"/><rect x="175" y="87" width="154" height="68" rx="4" fill="#f3e9db"/>
+<text x="77" y="76">2 of 6 orders</text><text x="251" y="76">4 of 6 orders</text>
+<text x="77" y="112">1  1  ·</text><text x="251" y="112">1  0  ·  or  0  1  ·</text>
+<text x="77" y="139" font-weight="600">Stop at two</text><text x="251" y="139" font-weight="600">Read the third</text>
+<text x="166" y="184">Average  (2 × 2 + 4 × 3) / 6 = 8/3 reads</text></g></svg>
+<figcaption>Figure 1. The six orders permute positions. The dot marks the unread bit. On a unanimous row, any order finishes in two reads.</figcaption>
+</figure>
+<p>Three independent checks of this mixed row cost eight reads on average. They need nine with probability (2/3)³ = 8/27. A budget of eight feels generous until that happens.</p>
+<h2>Building a harder comparison</h2>
+<p>The notebook experiment uses 108 bits per row. It combines a block score, three-bit majorities and individual bits. The final score is one when an odd number of these components return one. For the three-block rule the first 25 bits form blocks of 15, 7 and 3. Count consecutive blocks that contain a one, stopping at the first empty block. The block score is the parity of that count.</p>
+<p>A random search for a single one in the first block takes eight reads on average. If that search succeeds, the next block can cost seven more. If the first block is empty, all 15 positions have to be checked. The same calculation works for seven and three. Adding one majority and 80 single bits gives 15 + 8/3 + 80 = 293/3 reads in the worst case <em>in expectation</em>. Multiply by 4,096 and round up once to get 400,043.</p>
+<figure><table><thead><tr><th>Seed</th><th>Reads</th><th>Estimate</th><th>Error</th></tr></thead><tbody>
+<tr><td>4500</td><td>399,500</td><td>2071</td><td>-3</td></tr><tr><td>4501</td><td>399,582</td><td>2073</td><td>-1</td></tr><tr><td>4502</td><td>399,410</td><td>2084</td><td>10</td></tr><tr><td>4503</td><td>399,656</td><td>2073</td><td>-1</td></tr><tr><td>4504</td><td>399,396</td><td>2070</td><td>-4</td></tr><tr><td>4505</td><td>399,538</td><td>2072</td><td>-2</td></tr><tr><td>4506</td><td>399,605</td><td>2089</td><td>15</td></tr><tr><td>4507</td><td>399,554</td><td>2082</td><td>8</td></tr>
+</tbody></table>
+<figcaption>Table 1. All eight runs on the same three-block table. The seed changes the random choices. The true count stays at 2,074.</figcaption></figure>
+<p>For seed 4506 the algorithm handled 3,452 rows exactly. In the next 494 it sometimes stopped the block search after two blocks. For another 118 it could stop after one. The last 32 went to the sampler. Several stages can contribute to the error. The log alone cannot assign the entire miss to those four sampled rows.</p>
+<details><summary>Why a shortcut can return −1</summary><p>Suppose two blocks are active and the third is empty. The full block score is zero. Cutting the search after one block gives one. A fair coin chooses between the short answer and twice the full answer minus the short answer. Here the two possible outputs are 1 and −1. Their mean is zero. Clipping the negative answer to zero changes that mean to ½.</p></details>
+<h2>The comparison that changed the draft</h2>
+<p>The parity control reads all 15 first-component bits and counts their ones modulo two. On its mixed table the mean squared error was 2.81, compared with 52.50 for three blocks. Taken alone, those eight seeds per rule would make parity look attractive. The tables differ, and the draft asks about the worst table an estimator could face.</p>
+<p>The current proof argues that, as the row count m grows, the best worst-case squared error for the <em>sum</em> grows like the cube root of m for three blocks and the square root for parity. Both rules have the same worst-input expected cost for one exact answer. With blocks, a shortcut can save work on precisely the rows where it can make a mistake. Parity offers no such shortcut on its first component.</p>
+<p>Draft three showed four rules. Draft four gives a construction for any fixed maximum depth D, with D + 1 different growth rates at a common cost within each family. The rows grow exponentially wider as D increases. This is a claim under review. A run on a few thousand rows cannot establish it.</p>
+<h2>Testing the wider rows</h2>
+<p>The old implementation stopped at 32 remaining rows. That constant came from the 108-bit example. For the general policy, the cutoff is twice the row width. The test below includes a parity control and every block depth from one through D. Each rule gets three input conditions and eight seeds per table.</p>
+<figure><table><thead><tr><th>Depth D</th><th>Bits per row</th><th>Runs</th><th>Over cap</th></tr></thead><tbody>
+<tr><td>4</td><td>259</td><td>120</td><td>0</td></tr><tr><td>5</td><td>570</td><td>144</td><td>0</td></tr>
+</tbody></table><figcaption>Table 2. Each run used 4,096 rows. A paired replay flipped every unread bit and checked the set of reads and the estimate. Replays are excluded from the run counts.</figcaption></figure>
+<p>The dense control uses fair random bits. In the other two conditions every majority is split two to one. The block tests either start empty or place a single one in progressively fewer rows at each depth. Parity keeps random leading bits in both conditions. The empty and mixed labels give parity the same input at each D. All 88 dense runs finished every row exactly. All paired replays agreed. This checks what the implementation could see. An estimator that always returned zero would pass that check too.</p>
+<h2>Where 15,971 reads went unused</h2>
+<p>At depth four, seed 480 on the four-block mixed table gave an estimate of 1,880⅓ for a true count of 2,060. The counter used 941,128 of its 957,099 reads. The cutoff left 518 rows, and the rule in the proof chose only nine to finish. The code obeyed its limit and still missed by nearly 180.</p>
+<figure><svg viewBox="0 0 330 135" role="img" aria-label="Nine sampled rows compared with space for 294 among 518 remaining rows">
+<g font-size="13" font-family="system-ui" fill="#25241f"><text x="1" y="17">Used · 9 of 518</text><text x="1" y="81">Affordable · 294 of 518</text></g>
+<g fill="#e5e1d8"><rect y="28" width="328" height="19"/><rect y="92" width="328" height="19"/></g><rect y="28" width="5.70" height="19" fill="#904527"/><rect y="92" width="186.16" height="19" fill="#295579"/></svg>
+<figcaption>Figure 2. Capacity calculated after seeing the run. The second bar shows how many rows could fit, not the result of a second execution.</figcaption></figure>
+<p>Each extra row needs 31 + 15 + 7 + 3 = 56 reads to finish the blocks. The unused budget would cover another 285 rows. What makes this calculation possible is that the sampler already read the majority and single-bit components of every remaining row. The rule in the proof guarantees room under the cap even if those checks are expensive. It leaves the savings on cheaper checks untouched.</p>
+<p>For a fixed set of 518 corrections, the sampling variance scales with (518 − q) / q for a uniform sample of size q. At 294 instead of nine, that factor falls to 1.35% of its previous value. This calculation concerns only the final sample. A separate replay of seed 480 found that the earlier shortcuts had missed by six in absolute value. Holding those decisions fixed and averaging over possible final samples, the expected squared error is 36 + 11,711.16 with nine rows. With 294 it would be 36 + 157.77. The second number comes from the sampling formula, not a new draw. This comparison was added after inspecting the large miss.</p>
+<h2>What readers can check</h2>
+<p>Download the <a href="counts.csv" download>original mixed runs</a>, <a href="runs.csv" download>wider runs</a> and <a href="audit.py" download>calculation script</a> into one folder. Run <code>python3 audit.py</code> to recompute both tables. To rerun the wider experiment with Python 3.9.6, save <a href="run48.py" download>run48.py</a> and run the command below. It uses eight worker processes. For the separate variance calculation, save <a href="residual.py" download>residual.py</a> alongside the other files and run <code>python3 residual.py</code>.</p>
+<pre>python3 run48.py &gt; repeat.csv
+cmp repeat.csv runs.csv</pre>
+<p>For two nearby questions, see <a href="https://www.wias-berlin.de/preprint/11/wias_preprints_11.pdf">Mathé on approximating finite sums</a>, where a query reveals a summand, and <a href="https://arxiv.org/abs/2608.04152">Suruga on amortized query complexity</a>, where the direct sum result asks for the vector of answers. Here a query reveals one bit inside a summand. The output is a single estimated total.</p>
+<aside>Research status · December 28, 2026. AI agents helped choose hypotheses, develop proofs, run experiments, review the calculations and draft this note. Human verification of the proof and its originality is pending. The manuscript has not been submitted.</aside></article>
+</main><footer>Jaewon Yoon <a href="index.html">Research notes</a></footer></html>
